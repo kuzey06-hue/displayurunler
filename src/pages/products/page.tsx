@@ -1,0 +1,121 @@
+import { useState, useMemo } from "react";
+import { useParams, Link } from "react-router-dom";
+import Navbar from "@/components/feature/Navbar";
+import Footer from "@/components/feature/Footer";
+import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
+import ProductCard from "./components/ProductCard";
+import { useProducts, useCategories, useUsageAreas } from "@/lib/content";
+
+export default function ProductsPage() {
+  const { kategori } = useParams<{ kategori?: string }>();
+  const { data: products } = useProducts();
+  const { data: categories } = useCategories();
+  const { data: usageAreas } = useUsageAreas();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>(kategori || "all");
+  const [activeUsage, setActiveUsage] = useState<string>("all");
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      const matchCat = activeCategory === "all" || p.categorySlug === activeCategory;
+      const matchUsage = activeUsage === "all" || p.usageAreas.includes(activeUsage);
+      const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.category.toLowerCase().includes(searchQuery.toLowerCase()) || p.shortDesc.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchCat && matchUsage && matchSearch;
+    });
+  }, [products, activeCategory, activeUsage, searchQuery]);
+
+  const currentCategory = categories.find((c) => c.slug === activeCategory);
+
+  return (
+    <>
+      <Navbar />
+      <main className="pt-20">
+        <div className="bg-[#0A1F44] py-14">
+          <div className="max-w-7xl mx-auto px-4 md:px-6">
+            <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
+              <Link to="/" className="hover:text-white transition-colors">Anasayfa</Link>
+              <i className="ri-arrow-right-s-line" />
+              <span className="text-white">Ürünler</span>
+              {currentCategory && (<><i className="ri-arrow-right-s-line" /><span className="text-[#E63329]">{currentCategory.name}</span></>)}
+            </div>
+            <h1 className="text-3xl md:text-4xl font-black text-white mb-3">
+              {currentCategory ? currentCategory.name : "Tüm Ürünler"}
+            </h1>
+            <p className="text-gray-400 text-sm md:text-base max-w-2xl">
+              {currentCategory ? currentCategory.description : "Stand, lightbox, çerçeve ve reklam sistemlerinde geniş ürün yelpazemizi keşfedin."}
+            </p>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+          <div className="flex flex-col lg:flex-row gap-8">
+            <aside className="w-full lg:w-64 flex-shrink-0">
+              <div className="mb-6">
+                <div className="relative">
+                  <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+                  <input type="text" placeholder="Ürün ara..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#E63329] transition-colors" />
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Ürün Kategorisi</p>
+                <div className="space-y-1">
+                  <button onClick={() => setActiveCategory("all")} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                    Tüm Kategoriler
+                  </button>
+                  {categories.map((cat) => (
+                    <button key={cat.id} onClick={() => setActiveCategory(cat.slug)} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer flex items-center justify-between ${activeCategory === cat.slug ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                      <span>{cat.name}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeCategory === cat.slug ? "bg-white/20 text-white" : "bg-gray-100 text-gray-400"}`}>{cat.productCount}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Kullanım Alanı</p>
+                <div className="space-y-1">
+                  <button onClick={() => setActiveUsage("all")} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${activeUsage === "all" ? "bg-[#0A1F44] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                    Tüm Alanlar
+                  </button>
+                  {usageAreas.map((area) => (
+                    <button key={area.id} onClick={() => setActiveUsage(area.id)} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${activeUsage === area.id ? "bg-[#0A1F44] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                      {area.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-6">
+                <p className="text-sm text-gray-500"><strong className="text-[#0A1F44]">{filteredProducts.length}</strong> ürün bulundu</p>
+                {(activeCategory !== "all" || activeUsage !== "all" || searchQuery) && (
+                  <button onClick={() => { setActiveCategory("all"); setActiveUsage("all"); setSearchQuery(""); }} className="text-xs text-[#E63329] hover:underline cursor-pointer">
+                    Filtreleri Temizle
+                  </button>
+                )}
+              </div>
+
+              {filteredProducts.length === 0 ? (
+                <div className="text-center py-20">
+                  <div className="w-16 h-16 flex items-center justify-center rounded-full bg-gray-100 mx-auto mb-4">
+                    <i className="ri-search-line text-2xl text-gray-400" />
+                  </div>
+                  <p className="text-gray-500 font-medium">Ürün bulunamadı</p>
+                  <p className="text-sm text-gray-400 mt-1">Farklı filtreler deneyin</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+      <WhatsAppFloat />
+    </>
+  );
+}
