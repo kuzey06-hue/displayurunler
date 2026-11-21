@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { ToastProvider } from "./components/ui";
+import { useSeo } from "@/lib/seo";
 
 interface NavItem { label: string; href: string; icon: React.ElementType }
 
@@ -46,6 +47,7 @@ const titles: Record<string, string> = {
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
+  useSeo({ title: "Yönetim Paneli", description: "Yönetim paneli.", path: "/admin", noindex: true });
   const navigate = useNavigate();
   const { signOut, session } = useAuth();
 

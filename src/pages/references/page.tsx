@@ -2,10 +2,16 @@ import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import { useReferences, useStats } from "@/lib/content";
+import { useSeo } from "@/lib/seo";
 
 export default function ReferencesPage() {
   const { data: references } = useReferences();
   const stats = useStats();
+  useSeo({
+    title: "Referanslarımız",
+    description: "Fuar, mağaza ve kurumsal projelerde Türkiye'nin dört bir yanındaki müşterilerimizin Display Ürünler hakkındaki yorumları ve referans projelerimiz.",
+    path: "/referanslar",
+  });
   return (
     <>
       <Navbar />

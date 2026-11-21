@@ -3,11 +3,36 @@ import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import { useBlogPost } from "@/lib/content";
+import { useSeo, breadcrumbLd, truncate, toIsoDate, absoluteUrl, SITE_URL } from "@/lib/seo";
 
 export default function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { post, loading, all } = useBlogPost(slug);
   const relatedPosts = all.filter((p) => p.slug !== slug).slice(0, 3);
+  const path = `/blog/${slug ?? ""}`;
+  useSeo({
+    title: post ? post.title : "Blog",
+    description: post ? truncate(post.excerpt || post.content) : "Display Ürünler blog yazıları.",
+    path,
+    image: post?.image,
+    type: "article",
+    noindex: !loading && !post,
+    jsonLd: post
+      ? [
+          {
+            "@type": "Article",
+            headline: post.title,
+            description: truncate(post.excerpt || post.content),
+            image: [absoluteUrl(post.image)],
+            datePublished: toIsoDate(post.date),
+            mainEntityOfPage: `${SITE_URL}${path}`,
+            author: { "@type": "Organization", name: post.author || "Display Ürünler" },
+            publisher: { "@type": "Organization", name: "Display Ürünler", url: SITE_URL },
+          },
+          breadcrumbLd([{ name: "Anasayfa", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path }]),
+        ]
+      : undefined,
+  });
 
   if (loading) {
     return (

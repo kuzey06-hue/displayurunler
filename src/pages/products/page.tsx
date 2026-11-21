@@ -1,19 +1,26 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import ProductCard from "./components/ProductCard";
 import { useProducts, useCategories, useUsageAreas } from "@/lib/content";
+import { useSeo, breadcrumbLd, truncate } from "@/lib/seo";
 
 export default function ProductsPage() {
-  const { kategori } = useParams<{ kategori?: string }>();
+  const { kategori, alan } = useParams<{ kategori?: string; alan?: string }>();
   const { data: products } = useProducts();
   const { data: categories } = useCategories();
   const { data: usageAreas } = useUsageAreas();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>(kategori || "all");
-  const [activeUsage, setActiveUsage] = useState<string>("all");
+  const [activeUsage, setActiveUsage] = useState<string>(alan || "all");
+
+  // Rota değişince (örn. /kullanim/fuar -> /kullanim/magaza) filtre durumunu senkronla
+  useEffect(() => {
+    setActiveCategory(kategori || "all");
+    setActiveUsage(alan || "all");
+  }, [kategori, alan]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
@@ -25,6 +32,29 @@ export default function ProductsPage() {
   }, [products, activeCategory, activeUsage, searchQuery]);
 
   const currentCategory = categories.find((c) => c.slug === activeCategory);
+  const currentUsage = usageAreas.find((u) => u.slug === alan);
+  const dataReady = categories.length > 0 && usageAreas.length > 0;
+  const unknownSection = dataReady && ((!!kategori && !currentCategory) || (!!alan && !currentUsage));
+  const seoPath = kategori ? `/urunler/${kategori}` : alan ? `/kullanim/${alan}` : "/urunler";
+  const seoName = currentCategory?.name ?? currentUsage?.name;
+  useSeo({
+    title: currentCategory
+      ? `${currentCategory.name} Fiyatları ve Modelleri`
+      : currentUsage
+        ? `${currentUsage.name} İçin Display Sistemleri`
+        : "Tüm Ürünler: Stand, Lightbox ve Banner Sistemleri",
+    description: truncate(
+      currentCategory?.description ||
+        currentUsage?.description ||
+        "Örümcek stand, roll up banner, lightbox, kumaş stand ve fuar sistemlerinde geniş ürün yelpazemizi keşfedin. Türkiye geneli hızlı teslimat."
+    ),
+    path: seoPath,
+    image: currentCategory?.image || currentUsage?.image,
+    noindex: unknownSection,
+    jsonLd: seoName
+      ? breadcrumbLd([{ name: "Anasayfa", path: "/" }, { name: "Ürünler", path: "/urunler" }, { name: seoName, path: seoPath }])
+      : undefined,
+  });
 
   return (
     <>

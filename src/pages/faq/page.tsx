@@ -3,11 +3,30 @@ import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import { useFaqItems } from "@/lib/content";
+import { useSeo, breadcrumbLd } from "@/lib/seo";
 
 const faqCategories = ["Tümü", "Üretim & Teslimat", "Tasarım & Baskı", "Sipariş & Fiyat", "Garanti & Servis", "Ürün Bilgisi"];
 
 export default function FaqPage() {
   const { data: faqItems } = useFaqItems();
+  useSeo({
+    title: "Sıkça Sorulan Sorular",
+    description: "Display sistemleri, üretim süreci, teslimat ve baskı hakkında en çok sorulan soruların yanıtları.",
+    path: "/sss",
+    jsonLd: [
+      ...(faqItems.length > 0
+        ? [{
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: { "@type": "Answer", text: f.answer },
+            })),
+          }]
+        : []),
+      breadcrumbLd([{ name: "Anasayfa", path: "/" }, { name: "Sıkça Sorulan Sorular", path: "/sss" }]),
+    ],
+  });
   const [openId, setOpenId] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState("Tümü");
 

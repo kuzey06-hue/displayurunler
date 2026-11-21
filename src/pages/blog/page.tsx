@@ -4,11 +4,17 @@ import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import { useBlogPosts } from "@/lib/content";
+import { useSeo } from "@/lib/seo";
 
 const blogCategories = ["Tümü", "Stand Sistemleri", "Lightbox Sistemleri", "Kumaş Stand Sistemleri", "Fuar Sistemleri", "Dış Mekan Sistemleri"];
 
 export default function BlogPage() {
   const { data: blogPosts } = useBlogPosts();
+  useSeo({
+    title: "Blog: Display Sistemleri Rehberi ve Haberler",
+    description: "Örümcek stand, roll up banner, lightbox ve fuar standı hakkında rehberler, şehir bazlı çözümler ve sektör haberleri.",
+    path: "/blog",
+  });
   const [activeCategory, setActiveCategory] = useState("Tümü");
   const filteredPosts = activeCategory === "Tümü" ? blogPosts : blogPosts.filter((p) => p.category === activeCategory);
 

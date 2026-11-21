@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useSeo } from "@/lib/seo";
 
 export default function AdminLogin() {
   const { signIn, session, loading } = useAuth();
   const navigate = useNavigate();
+  useSeo({ title: "Yönetim Girişi", description: "Yönetim paneli girişi.", path: "/admin", noindex: true });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

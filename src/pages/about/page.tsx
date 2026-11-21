@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
+import { useSeo } from "@/lib/seo";
 
 const values = [
   { icon: "ri-building-2-line", title: "Üretici Firma", desc: "Aracısız, doğrudan üretici olarak en rekabetçi fiyatları sunuyoruz. Kendi fabrikamızda üretim yapıyoruz." },
@@ -20,6 +21,11 @@ const team = [
 ];
 
 export default function AboutPage() {
+  useSeo({
+    title: "Hakkımızda",
+    description: "Display Ürünler, Türkiye geneli hizmet veren display sistemleri üreticisidir. Üretim gücümüz, kalite anlayışımız ve hızlı teslimat sürecimiz hakkında bilgi alın.",
+    path: "/hakkimizda",
+  });
   return (
     <>
       <Navbar />

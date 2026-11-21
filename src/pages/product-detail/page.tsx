@@ -4,12 +4,41 @@ import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
 import WhatsAppFloat from "@/components/feature/WhatsAppFloat";
 import { useProduct } from "@/lib/content";
+import { useSeo, breadcrumbLd, truncate, absoluteUrl, SITE_URL } from "@/lib/seo";
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { product, loading, all: products } = useProduct(slug);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [activeImage, setActiveImage] = useState(0);
+  const path = `/urun/${slug ?? ""}`;
+  useSeo({
+    title: product ? `${product.name} Fiyatları ve Üretimi` : "Ürün",
+    description: product ? truncate(product.shortDesc || product.description) : "Display Ürünler ürün sayfası.",
+    path,
+    image: product?.image,
+    type: "product",
+    noindex: !loading && !product,
+    jsonLd: product
+      ? [
+          {
+            "@type": "Product",
+            name: product.name,
+            description: truncate(product.shortDesc || product.description, 300),
+            image: (product.images.length > 0 ? product.images : [product.image]).filter(Boolean).map(absoluteUrl),
+            category: product.category,
+            brand: { "@type": "Brand", name: "Display Ürünler" },
+            url: `${SITE_URL}${path}`,
+          },
+          breadcrumbLd([
+            { name: "Anasayfa", path: "/" },
+            { name: "Ürünler", path: "/urunler" },
+            ...(product.categorySlug ? [{ name: product.category, path: `/urunler/${product.categorySlug}` }] : []),
+            { name: product.name, path },
+          ]),
+        ]
+      : undefined,
+  });
 
   if (loading) {
     return (
