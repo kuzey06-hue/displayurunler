@@ -74,7 +74,7 @@ export default function ReferencesPage() {
           <div className="max-w-4xl mx-auto px-4 md:px-6 text-center">
             <h2 className="text-3xl font-black text-white mb-4">Siz de Referanslarımız Arasına Katılın</h2>
             <p className="text-gray-400 mb-8">Projeniz için hemen teklif alın, profesyonel ekibimiz size yardımcı olsun.</p>
-            <a href="https://wa.me/905001234567?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
+            <a href="https://wa.me/905315713333?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
               <i className="ri-whatsapp-line text-xl" />WhatsApp ile Teklif Al
             </a>
           </div>

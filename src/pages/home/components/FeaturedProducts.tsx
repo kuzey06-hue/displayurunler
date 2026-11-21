@@ -5,7 +5,7 @@ function buildWhatsAppLink(productName: string) {
   const msg = encodeURIComponent(
     `Merhaba, aşağıdaki ürün için fiyat almak istiyorum:\nÜrün: ${productName}\nBilgi alabilir miyim?`
   );
-  return `https://wa.me/905001234567?text=${msg}`;
+  return `https://wa.me/905315713333?text=${msg}`;
 }
 
 export default function FeaturedProducts() {

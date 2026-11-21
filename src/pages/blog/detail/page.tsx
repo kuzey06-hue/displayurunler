@@ -111,7 +111,7 @@ export default function BlogDetailPage() {
           <div className="mt-12 bg-[#0A1F44] rounded-2xl p-8 text-center">
             <h3 className="text-xl font-black text-white mb-3">Hemen Teklif Alın</h3>
             <p className="text-gray-400 text-sm mb-6">WhatsApp üzerinden saniyeler içinde teklif alın.</p>
-            <a href="https://wa.me/905001234567?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
+            <a href="https://wa.me/905315713333?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
               <i className="ri-whatsapp-line text-lg" />WhatsApp ile Teklif Al
             </a>
           </div>

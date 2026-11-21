@@ -19,7 +19,7 @@ export default function Footer() {
 
   const supportLinks = [
     { label: "Teklif Al", href: "/urunler" },
-    { label: "WhatsApp Destek", href: "https://wa.me/905001234567" },
+    { label: "WhatsApp Destek", href: "https://wa.me/905315713333" },
     { label: "Ürün Kataloğu", href: "/urunler" },
     { label: "Yedek Parça", href: "/urunler/aksesuarlar" },
   ];
@@ -53,8 +53,8 @@ export default function Footer() {
                 <div className="w-5 h-5 flex items-center justify-center">
                   <i className="ri-phone-line text-[#E63329]" />
                 </div>
-                <a href="tel:+905001234567" className="hover:text-white transition-colors">
-                  +90 500 123 45 67
+                <a href="tel:+905315713333" className="hover:text-white transition-colors">
+                  +90 531 571 33 33
                 </a>
               </div>
               <div className="flex items-center gap-3 text-sm text-gray-400">
@@ -142,7 +142,7 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-4">
             <a
-              href="https://wa.me/905001234567"
+              href="https://wa.me/905315713333"
               target="_blank"
               rel="noopener noreferrer"
               className="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-[#25D366] transition-colors cursor-pointer"

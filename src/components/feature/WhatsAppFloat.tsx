@@ -5,7 +5,7 @@ export default function WhatsAppFloat() {
 
   return (
     <a
-      href="https://wa.me/905001234567?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+      href="https://wa.me/905315713333?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-50 flex items-center gap-3 cursor-pointer"

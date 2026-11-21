@@ -81,7 +81,7 @@ export default function FaqPage() {
               </div>
               <h3 className="text-xl font-black text-[#0A1F44] mb-2">Sorunuzu Bulamadınız mı?</h3>
               <p className="text-gray-500 text-sm mb-6">WhatsApp üzerinden bize ulaşın, uzman ekibimiz size yardımcı olsun.</p>
-              <a href="https://wa.me/905001234567?text=Merhaba%2C%20bir%20sorum%20var." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
+              <a href="https://wa.me/905315713333?text=Merhaba%2C%20bir%20sorum%20var." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
                 <i className="ri-whatsapp-line" />WhatsApp ile Sor
               </a>
             </div>

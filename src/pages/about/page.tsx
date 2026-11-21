@@ -58,7 +58,7 @@ export default function AboutPage() {
                   <p>Kendi üretim tesisimizde, son teknoloji makinelerle üretim yapıyoruz. Aracısız, doğrudan üretici olarak en rekabetçi fiyatları sunuyor, 2-5 gün içinde Türkiye&apos;nin her yerine teslimat yapıyoruz.</p>
                 </div>
                 <div className="mt-8">
-                  <a href="https://wa.me/905001234567?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#E63329] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-red-700 transition-colors whitespace-nowrap">
+                  <a href="https://wa.me/905315713333?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#E63329] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-red-700 transition-colors whitespace-nowrap">
                     <i className="ri-whatsapp-line" />Bizimle İletişime Geçin
                   </a>
                 </div>
@@ -121,7 +121,7 @@ export default function AboutPage() {
             <h2 className="text-3xl font-black text-white mb-4">Projeniz İçin Teklif Alın</h2>
             <p className="text-gray-400 mb-8">WhatsApp üzerinden hızlıca iletişime geçin, uzman ekibimiz size yardımcı olsun.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://wa.me/905001234567?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
+              <a href="https://wa.me/905315713333?text=Merhaba%2C%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#1ebe5d] transition-colors whitespace-nowrap">
                 <i className="ri-whatsapp-line text-xl" />WhatsApp ile Teklif Al
               </a>
               <Link to="/urunler" className="inline-flex items-center justify-center gap-2 border border-white/30 text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition-colors whitespace-nowrap">

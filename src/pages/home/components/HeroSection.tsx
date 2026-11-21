@@ -38,7 +38,7 @@ export default function HeroSection() {
               Ürünleri İncele
             </Link>
             <a
-              href="https://wa.me/905001234567?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+              href="https://wa.me/905315713333?text=Merhaba%2C%20Display%20%C3%9Cr%C3%BCnler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl text-base font-bold hover:bg-[#1ebe5d] transition-all duration-200 whitespace-nowrap"

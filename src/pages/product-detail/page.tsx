@@ -74,7 +74,7 @@ export default function ProductDetailPage() {
   const buildWhatsAppMessage = () => {
     const variantLines = product.variants.map((v) => `${v.label}: ${selectedVariants[v.label] || "Belirtilmedi"}`).join("\n");
     const msg = `Merhaba, aşağıdaki ürün için fiyat almak istiyorum:\nÜrün: ${product.name}\n${variantLines}\nBilgi alabilir miyim?`;
-    return `https://wa.me/905001234567?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/905315713333?text=${encodeURIComponent(msg)}`;
   };
 
   const allImages = product.images.length > 0 ? product.images : [product.image];
