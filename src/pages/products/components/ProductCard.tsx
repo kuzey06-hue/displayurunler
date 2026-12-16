@@ -15,8 +15,8 @@ function buildWhatsAppLink(productName: string) {
 export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition-all duration-300">
-      <div className="relative overflow-hidden" style={{ height: "220px" }}>
-        <img src={product.image} alt={product.name} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+      <Link to={`/urun/${product.slug}`} aria-label={`${product.name} ürününü incele`} className="relative block overflow-hidden" style={{ height: "220px" }}>
+        <img loading="lazy" decoding="async" src={product.image} alt={product.name} className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500" />
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {product.inStock && <span className="bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Stokta Var</span>}
           {product.fastDelivery && <span className="bg-[#E63329] text-white text-xs font-bold px-2 py-0.5 rounded-full">Hızlı Teslim</span>}
@@ -25,7 +25,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="absolute top-3 right-3">
           <span className="bg-white/90 backdrop-blur-sm text-[#E63329] text-xs font-bold px-2 py-0.5 rounded-full">{product.badge}</span>
         </div>
-      </div>
+      </Link>
       <div className="p-5">
         <p className="text-xs font-semibold text-[#E63329] mb-1">{product.category}</p>
         <h3 className="text-base font-bold text-[#0A1F44] mb-2 leading-tight">{product.name}</h3>
@@ -55,3 +55,4 @@ export default function ProductCard({ product }: ProductCardProps) {
     </div>
   );
 }
+

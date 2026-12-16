@@ -1,8 +1,9 @@
 import { supabase } from "./supabase";
-import { invalidateContentCache } from "./content";
+import { invalidateContentCache, fetchCatalogueRows } from "./content";
 
 // ---------------- Genel CRUD ----------------
 export async function listAll(table: string, orderBy = "sort_order") {
+  if (table === "categories") return (await fetchCatalogueRows(true)).categories;
   const { data, error } = await supabase.from(table).select("*").order(orderBy, { ascending: true });
   if (error) throw error;
   return data ?? [];
@@ -51,6 +52,9 @@ export async function counts() {
       result[t] = count ?? 0;
     })
   );
+  const catalogue = await fetchCatalogueRows(true);
+  result.products = catalogue.products.length;
+  result.categories = catalogue.categories.length;
   return result;
 }
 
@@ -193,3 +197,4 @@ export async function seedFromMocks(): Promise<Record<string, number>> {
   invalidateContentCache();
   return result;
 }
+

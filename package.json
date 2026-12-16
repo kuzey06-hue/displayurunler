@@ -8,7 +8,10 @@
     "build": "vite build && node scripts/postbuild-seo.mjs",
     "preview": "vite preview",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "type-check": "tsc --noEmit --project tsconfig.app.json"
+    "type-check": "tsc --noEmit --project tsconfig.app.json",
+    "prebuild": "node scripts/materialize-catalogue-assets.mjs",
+    "predev": "node scripts/materialize-catalogue-assets.mjs",
+    "test:catalogue": "node --test tests/catalogue.test.mjs"
   },
   "dependencies": {
     "i18next": "^25.3.2",

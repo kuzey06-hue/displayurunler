@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import { catalogue, resolveCatalogue } from "@/data/catalog.mjs";
 import {
   mapProduct,
   type Product,
@@ -18,9 +19,15 @@ const cache = new Map<string, unknown>();
 
 async function cached<T>(key: string, loader: () => Promise<T>): Promise<T> {
   if (cache.has(key)) return cache.get(key) as T;
-  const data = await loader();
-  cache.set(key, data);
-  return data;
+  const pending = loader().then((data) => {
+    if (cache.get(key) === pending) cache.set(key, data);
+    return data;
+  }).catch((error) => {
+    if (cache.get(key) === pending) cache.delete(key);
+    throw error;
+  });
+  cache.set(key, pending);
+  return pending;
 }
 
 export function invalidateContentCache() {
@@ -50,23 +57,34 @@ function useAsync<T>(key: string, loader: () => Promise<T>, fallback: T) {
 }
 
 // ---------------- Fetchers ----------------
+// Both lists share one snapshot, keeping category aliases and live counts consistent.
+export async function fetchCatalogueRows(fresh = false) {
+  const load = async () => {
+    if (!supabase) return resolveCatalogue([], [], { includeInactive: true });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+    try {
+      const results = await Promise.allSettled([
+        supabase.from("products").select("*").order("sort_order", { ascending: true }).abortSignal(controller.signal),
+        supabase.from("categories").select("*").order("sort_order", { ascending: true }).abortSignal(controller.signal),
+      ]);
+      const rows = results.map((result) => result.status === "fulfilled" && !result.value.error ? result.value.data ?? [] : []);
+      return resolveCatalogue(rows[0], rows[1], { includeInactive: true });
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+  return fresh ? load() : cached("catalogue-rows", load);
+}
+
 export async function fetchProducts(): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("active", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  return (data as ProductRow[]).map(mapProduct);
+  const { products } = await fetchCatalogueRows();
+  return products.filter((row) => row.active !== false).map(mapProduct);
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  const { data, error } = await supabase
-    .from("categories")
-    .select("*")
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  return (data ?? []).map((r: any) => ({
+  const { categories } = await fetchCatalogueRows();
+  return categories.map((r: any) => ({
     id: r.id,
     slug: r.slug,
     name: r.name,
@@ -79,11 +97,11 @@ export async function fetchCategories(): Promise<Category[]> {
 }
 
 export async function fetchUsageAreas(): Promise<UsageArea[]> {
-  const { data, error } = await supabase
-    .from("usage_areas")
-    .select("*")
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
+  let data = catalogue.usage_areas;
+  if (supabase) {
+    const response = await supabase.from("usage_areas").select("*").order("sort_order", { ascending: true });
+    if (!response.error && response.data?.length) data = response.data;
+  }
   return (data ?? []).map((r: any) => ({
     id: r.id,
     slug: r.slug,
@@ -192,3 +210,4 @@ export function useBlogPost(slug: string | undefined) {
 }
 
 export const useStats = (): Stat[] => useSiteSettings().data.stats;
+

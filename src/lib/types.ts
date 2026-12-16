@@ -6,6 +6,15 @@ export interface ProductVariant {
   options: string[];
 }
 
+export interface CatalogReference {
+  brand: string;
+  pdf_pages: number[];
+  printed_pages: number[];
+  codes: string[];
+  material: string;
+  technical_images: string[];
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -26,6 +35,7 @@ export interface Product {
   featured: boolean;
   sortOrder: number;
   active: boolean;
+  catalog?: CatalogReference;
 }
 
 export interface Category {
@@ -158,6 +168,7 @@ export interface ProductRow {
   featured: boolean;
   sort_order: number;
   active: boolean;
+  catalog?: CatalogReference;
 }
 
 // ---------- Mapper'lar: DB satırı -> App tipi ----------
@@ -181,6 +192,7 @@ export const mapProduct = (r: ProductRow): Product => ({
   featured: r.featured,
   sortOrder: r.sort_order ?? 0,
   active: r.active,
+  catalog: r.catalog,
 });
 
 // App tipi -> DB satırı (insert/update için)
@@ -205,3 +217,4 @@ export const toProductRow = (p: Product): ProductRow => ({
   sort_order: p.sortOrder,
   active: p.active,
 });
+

@@ -26,7 +26,10 @@ export default function ProductsPage() {
     return products.filter((p) => {
       const matchCat = activeCategory === "all" || p.categorySlug === activeCategory;
       const matchUsage = activeUsage === "all" || p.usageAreas.includes(activeUsage);
-      const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.category.toLowerCase().includes(searchQuery.toLowerCase()) || p.shortDesc.toLowerCase().includes(searchQuery.toLowerCase());
+      const normalizeSearch = (value: string) => value.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFKD").replace(/\p{M}/gu, "");
+      const needle = normalizeSearch(searchQuery);
+      const matchSearch = !needle || [p.name, p.category, p.shortDesc, ...(p.catalog?.codes ?? [])]
+        .some((value) => normalizeSearch(value).includes(needle));
       return matchCat && matchUsage && matchSearch;
     });
   }, [products, activeCategory, activeUsage, searchQuery]);
@@ -90,14 +93,14 @@ export default function ProductsPage() {
               <div className="mb-6">
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Ürün Kategorisi</p>
                 <div className="space-y-1">
-                  <button onClick={() => setActiveCategory("all")} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                  <Link to="/urunler" className={`block w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
                     Tüm Kategoriler
-                  </button>
+                  </Link>
                   {categories.map((cat) => (
-                    <button key={cat.id} onClick={() => setActiveCategory(cat.slug)} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer flex items-center justify-between ${activeCategory === cat.slug ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
+                    <Link key={cat.id} to={`/urunler/${cat.slug}`} className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer flex items-center justify-between ${activeCategory === cat.slug ? "bg-[#E63329] text-white font-semibold" : "text-gray-600 hover:bg-gray-50"}`}>
                       <span>{cat.name}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeCategory === cat.slug ? "bg-white/20 text-white" : "bg-gray-100 text-gray-400"}`}>{cat.productCount}</span>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -117,7 +120,7 @@ export default function ProductsPage() {
               </div>
             </aside>
 
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-6">
                 <p className="text-sm text-gray-500"><strong className="text-[#0A1F44]">{filteredProducts.length}</strong> ürün bulundu</p>
                 {(activeCategory !== "all" || activeUsage !== "all" || searchQuery) && (
@@ -149,3 +152,4 @@ export default function ProductsPage() {
     </>
   );
 }
+

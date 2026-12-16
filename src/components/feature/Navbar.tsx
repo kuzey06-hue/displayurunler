@@ -75,7 +75,7 @@ export default function Navbar() {
                   </button>
 
                   {productsOpen && (
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[700px] bg-white rounded-2xl shadow-xl border border-gray-100 p-6 grid grid-cols-2 gap-6">
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[700px] max-h-[calc(100vh-110px)] overflow-y-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-6 grid grid-cols-2 gap-6">
                       <div>
                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                           Ürün Tipine Göre
@@ -214,3 +214,4 @@ export default function Navbar() {
     </nav>
   );
 }
+

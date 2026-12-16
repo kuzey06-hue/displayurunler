@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, Search, X } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { mapProduct, toProductRow, type Product, type ProductRow, type Category, type ProductVariant } from "@/lib/types";
+import { mapProduct, toProductRow, type Product, type Category, type ProductVariant } from "@/lib/types";
 import { upsertRow, deleteRow } from "@/lib/admin";
-import { fetchCategories, fetchUsageAreas } from "@/lib/content";
+import { fetchCatalogueRows, fetchCategories, fetchUsageAreas } from "@/lib/content";
 import {
   Btn, Modal, Field, Toggle, ListEditor, ImageInput, MultiImageInput, Spinner, inputCls, useToast,
 } from "../components/ui";
@@ -32,8 +31,8 @@ export default function AdminProducts() {
 
   const load = async () => {
     setLoading(true);
-    const { data } = await supabase.from("products").select("*").order("sort_order", { ascending: true });
-    setItems((data as ProductRow[] ?? []).map(mapProduct));
+    const { products } = await fetchCatalogueRows(true);
+    setItems(products.map(mapProduct));
     setLoading(false);
   };
   useEffect(() => {
@@ -68,7 +67,11 @@ export default function AdminProducts() {
 
   const remove = async (p: Product) => {
     if (!window.confirm(`"${p.name}" silinsin mi?`)) return;
-    try { await deleteRow("products", p.id); toast("Silindi"); load(); }
+    try {
+      if (p.catalog) await upsertRow("products", { ...toProductRow(p), active: false });
+      else await deleteRow("products", p.id);
+      toast(p.catalog ? "Ürün yayından kaldırıldı" : "Silindi"); load();
+    }
     catch (e: any) { toast("Hata: " + e.message, "error"); }
   };
 
@@ -209,3 +212,4 @@ export default function AdminProducts() {
     </div>
   );
 }
+

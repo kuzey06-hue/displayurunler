@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/feature/Navbar";
 import Footer from "@/components/feature/Footer";
@@ -11,6 +11,7 @@ export default function ProductDetailPage() {
   const { product, loading, all: products } = useProduct(slug);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [activeImage, setActiveImage] = useState(0);
+  useEffect(() => { setSelectedVariants({}); setActiveImage(0); }, [slug]);
   const path = `/urun/${slug ?? ""}`;
   useSeo({
     title: product ? `${product.name} Fiyatları ve Üretimi` : "Ürün",
@@ -27,7 +28,8 @@ export default function ProductDetailPage() {
             description: truncate(product.shortDesc || product.description, 300),
             image: (product.images.length > 0 ? product.images : [product.image]).filter(Boolean).map(absoluteUrl),
             category: product.category,
-            brand: { "@type": "Brand", name: "Display Ürünler" },
+            brand: { "@type": "Brand", name: product.catalog?.brand || "Display Ürünler" },
+            ...(product.catalog?.codes.length === 1 ? { mpn: product.catalog.codes[0] } : {}),
             url: `${SITE_URL}${path}`,
           },
           breadcrumbLd([
@@ -73,7 +75,7 @@ export default function ProductDetailPage() {
 
   const buildWhatsAppMessage = () => {
     const variantLines = product.variants.map((v) => `${v.label}: ${selectedVariants[v.label] || "Belirtilmedi"}`).join("\n");
-    const msg = `Merhaba, aşağıdaki ürün için fiyat almak istiyorum:\nÜrün: ${product.name}\n${variantLines}\nBilgi alabilir miyim?`;
+    const msg = `Merhaba, aşağıdaki ürün için fiyat almak istiyorum:\nÜrün: ${product.name}\n${variantLines}\nBağlantı: ${SITE_URL}${path}\nBilgi alabilir miyim?`;
     return `https://wa.me/905315713333?text=${encodeURIComponent(msg)}`;
   };
 
@@ -85,7 +87,7 @@ export default function ProductDetailPage() {
       <main className="pt-20">
         <div className="bg-[#FFF8F8] border-b border-gray-100">
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
-            <div className="flex items-center gap-2 text-sm text-gray-400">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
               <Link to="/" className="hover:text-[#E63329] transition-colors">Anasayfa</Link>
               <i className="ri-arrow-right-s-line" />
               <Link to="/urunler" className="hover:text-[#E63329] transition-colors">Ürünler</Link>
@@ -101,13 +103,13 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div>
               <div className="rounded-2xl overflow-hidden mb-4 bg-gray-50" style={{ height: "450px" }}>
-                <img src={allImages[activeImage]} alt={product.name} className="w-full h-full object-cover object-top" />
+                <img src={allImages[activeImage]} alt={product.name} className="w-full h-full object-contain p-4" />
               </div>
               {allImages.length > 1 && (
-                <div className="flex gap-3">
+                <div className="flex gap-3 overflow-x-auto pb-2">
                   {allImages.map((img, idx) => (
-                    <button key={idx} onClick={() => setActiveImage(idx)} className={`rounded-xl overflow-hidden border-2 transition-colors cursor-pointer flex-shrink-0 ${activeImage === idx ? "border-[#E63329]" : "border-gray-100"}`} style={{ width: "80px", height: "80px" }}>
-                      <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover object-top" />
+                    <button key={idx} aria-label={`${product.name} görsel ${idx + 1}`} aria-pressed={activeImage === idx} onClick={() => setActiveImage(idx)} className={`rounded-xl overflow-hidden border-2 transition-colors cursor-pointer flex-shrink-0 ${activeImage === idx ? "border-[#E63329]" : "border-gray-100"}`} style={{ width: "80px", height: "80px" }}>
+                      <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-contain p-4" />
                     </button>
                   ))}
                 </div>
@@ -141,13 +143,18 @@ export default function ProductDetailPage() {
                       {variant.label}
                       {selectedVariants[variant.label] && <span className="text-[#E63329] ml-2 font-normal">: {selectedVariants[variant.label]}</span>}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    {variant.options.length > 12 ? (
+                      <select aria-label={variant.label} value={selectedVariants[variant.label] || ""} onChange={(e) => handleVariantSelect(variant.label, e.target.value)} className="w-full max-w-sm border border-gray-200 rounded-lg p-2 text-sm">
+                        <option value="">Seçiniz</option>
+                        {variant.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                      </select>
+                    ) : <div className="flex flex-wrap gap-2">
                       {variant.options.map((option) => (
                         <button key={option} onClick={() => handleVariantSelect(variant.label, option)} className={`px-3 py-1.5 rounded-lg text-sm border transition-all cursor-pointer whitespace-nowrap ${selectedVariants[variant.label] === option ? "border-[#E63329] bg-[#E63329] text-white font-semibold" : "border-gray-200 text-gray-600 hover:border-[#E63329] hover:text-[#E63329]"}`}>
                           {option}
                         </button>
                       ))}
-                    </div>
+                    </div>}
                   </div>
                 ))}
               </div>
@@ -177,13 +184,35 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
+          {product.catalog && (
+            <section aria-labelledby="technical-title" className="mt-12 rounded-2xl border border-gray-100 bg-gray-50 p-5 md:p-8">
+              <h2 id="technical-title" className="text-xl font-bold text-[#0A1F44] mb-5">Teknik Bilgiler</h2>
+              <dl className="grid sm:grid-cols-2 gap-5 text-sm mb-6">
+                <div><dt className="text-gray-500">Marka</dt><dd className="font-semibold mt-1">{product.catalog.brand}</dd></div>
+                <div><dt className="text-gray-500">Katalog Sayfası</dt><dd className="font-semibold mt-1">{product.catalog.printed_pages.join(", ")}</dd></div>
+                {product.catalog.material && <div className="sm:col-span-2"><dt className="text-gray-500">Malzeme ve Profil</dt><dd className="font-semibold mt-1">{product.catalog.material}</dd></div>}
+              </dl>
+              {product.catalog.codes.length > 0 && (
+                <details className="mb-5 rounded-xl bg-white border border-gray-100 p-4">
+                  <summary className="cursor-pointer font-semibold text-sm text-[#0A1F44]">Üretici Ürün Kodları ({product.catalog.codes.length})</summary>
+                  <ul className="mt-3 flex flex-wrap gap-2 text-xs font-mono break-all">{product.catalog.codes.map((code) => <li key={code} className="bg-gray-50 px-2 py-1 rounded">{code}</li>)}</ul>
+                </details>
+              )}
+              <div className="flex flex-wrap gap-3">{product.catalog.technical_images.map((image, i) => (
+                <a key={image} href={image} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#E63329] border border-red-100 bg-white rounded-lg px-4 py-2">
+                  <i className="ri-ruler-line" /> Teknik Çizim ve Ölçü Tablosu{product.catalog!.technical_images.length > 1 ? ` ${i + 1}` : ""}
+                </a>
+              ))}</div>
+            </section>
+          )}
+
           <div className="mt-16">
             <h2 className="text-2xl font-black text-[#0A1F44] mb-8">Benzer Ürünler</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {products.filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4).map((p) => (
                 <Link key={p.id} to={`/urun/${p.slug}`} className="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition-all duration-200">
                   <div className="overflow-hidden" style={{ height: "160px" }}>
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" />
+                    <img src={p.image} alt={p.name} loading="lazy" className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" />
                   </div>
                   <div className="p-4">
                     <p className="text-xs text-[#E63329] font-semibold mb-1">{p.category}</p>
@@ -200,3 +229,4 @@ export default function ProductDetailPage() {
     </>
   );
 }
+

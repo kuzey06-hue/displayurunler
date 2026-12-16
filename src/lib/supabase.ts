@@ -10,9 +10,10 @@ if (!url || !anonKey) {
   );
 }
 
-export const supabase = createClient(url ?? "", anonKey ?? "", {
+export const supabase = url && anonKey ? createClient(url, anonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
   },
-});
+}) : null;
+

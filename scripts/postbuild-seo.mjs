@@ -6,10 +6,11 @@
 //  3) out/sitemap.xml ve out/404.html üretir
 //
 // Başlık/açıklama kuralları src/lib/seo.ts + sayfa bileşenleriyle AYNI tutulmalıdır.
-// Supabase erişilemezse build BAŞARISIZ OLMAZ; yalnızca statik rotalar üretilir ve uyarı basılır.
+// Katalog ürünleri ve kategorileri Supabase erişimi olmasa da prerender edilir.
 
 import fs from "node:fs";
 import path from "node:path";
+import { catalogue, resolveCatalogue } from "../src/data/catalog.mjs";
 
 const SITE = "https://displayurunler.com";
 const SITE_NAME = "Display Ürünler";
@@ -80,21 +81,23 @@ async function sb(table, query) {
 
 // ---------------- veri ----------------
 const data = { products: [], categories: [], usage: [], blog: [], faq: [] };
-let dataOk = true;
-try {
-  [data.products, data.categories, data.usage, data.blog, data.faq] = await Promise.all([
-    sb("products", "select=slug,name,category,category_slug,short_desc,description,image&active=eq.true&order=sort_order.asc"),
-    sb("categories", "select=slug,name,description,image&order=sort_order.asc"),
-    sb("usage_areas", "select=slug,name,description,image&order=sort_order.asc"),
-    sb("blog_posts", "select=slug,title,excerpt,image,date,author&published=eq.true&order=sort_order.asc"),
-    sb("faq_items", "select=question,answer&order=sort_order.asc"),
-  ]);
-} catch (e) {
-  dataOk = false;
-  console.warn(`\n[seo] UYARI: Supabase verisi alınamadı (${e.message}).`);
-  console.warn("[seo] Yalnızca statik rotalar prerender edilecek; sitemap'te ürün/blog sayfaları OLMAYACAK.");
-  console.warn("[seo] Vercel > Settings > Environment Variables altında VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY'in Production için tanımlı olduğundan emin olun.\n");
-}
+const requests = [
+  ["products", "select=*&order=sort_order.asc"],
+  ["categories", "select=*&order=sort_order.asc"],
+  ["usage_areas", "select=*&order=sort_order.asc"],
+  ["blog_posts", "select=slug,title,excerpt,image,date,author&published=eq.true&order=sort_order.asc"],
+  ["faq_items", "select=question,answer&order=sort_order.asc"],
+];
+const results = await Promise.allSettled(requests.map(([table, query]) => sb(table, query)));
+const values = results.map((result) => result.status === "fulfilled" ? result.value : []);
+const merged = resolveCatalogue(values[0], values[1]);
+data.products = merged.products;
+data.categories = merged.categories;
+data.usage = values[2].length ? values[2] : catalogue.usage_areas;
+data.blog = values[3];
+data.faq = values[4];
+const dataOk = results.every((result) => result.status === "fulfilled");
+if (!dataOk) console.warn("[seo] Canlı içeriğin bir bölümü alınamadı; katalog ürünleri ve kategorileri yerel kaynaktan oluşturuluyor.");
 
 // ---------------- rota listesi ----------------
 const HOME_DESC =
@@ -113,6 +116,7 @@ const routes = [
     title: "Tüm Ürünler: Stand, Lightbox ve Banner Sistemleri",
     description: "Örümcek stand, roll up banner, lightbox, kumaş stand ve fuar sistemlerinde geniş ürün yelpazemizi keşfedin. Türkiye geneli hızlı teslimat.",
     h1: "Tüm Ürünler",
+    links: data.categories.map((c) => ({ href: `/urunler/${c.slug}`, text: c.name })),
     ld: [breadcrumb([{ name: "Anasayfa", path: "/" }, { name: "Ürünler", path: "/urunler" }])],
   },
   {
@@ -190,6 +194,9 @@ for (const x of data.products) {
     image: x.image,
     type: "website",
     h1: x.name,
+    body: x.description,
+    catalog: x.catalog,
+    links: [{ href: `/urunler/${x.category_slug}`, text: x.category }],
     ld: [
       {
         "@type": "Product",
@@ -197,7 +204,8 @@ for (const x of data.products) {
         description: truncate(x.short_desc || x.description, 300),
         image: [absUrl(x.image)],
         category: x.category,
-        brand: { "@type": "Brand", name: SITE_NAME },
+        brand: { "@type": "Brand", name: x.catalog?.brand || SITE_NAME },
+        ...(x.catalog?.codes?.length === 1 ? { mpn: x.catalog.codes[0] } : {}),
         url: `${SITE}${p}`,
       },
       breadcrumb([
@@ -283,10 +291,13 @@ function render(route, { noindex = false } = {}) {
   }
 
   // JS çalıştırmayan istemciler için minimum içerik (görsel olarak etkisiz: <noscript>)
-  const links = (route.links ?? []).slice(0, 60).map((l) => `<li><a href="${esc(l.href)}">${esc(l.text)}</a></li>`).join("");
+  const links = (route.links ?? []).map((l) => `<li><a href="${esc(l.href)}">${esc(l.text)}</a></li>`).join("");
   const fallback =
     `<noscript><main><h1>${esc(route.h1 ?? route.title)}</h1><p>${esc(route.description)}</p>` +
     `<nav><a href="/">Anasayfa</a> <a href="/urunler">Ürünler</a> <a href="/blog">Blog</a> <a href="/hakkimizda">Hakkımızda</a> <a href="/sss">SSS</a></nav>` +
+    (route.image ? `<img src="${esc(absUrl(route.image))}" alt="${esc(route.h1)}" />` : "") +
+    (route.body ? `<p>${esc(route.body)}</p>` : "") +
+    (route.catalog?.codes?.length ? `<p>Üretici ürün kodları: ${esc(route.catalog.codes.join(", "))}</p>` : "") +
     (links ? `<ul>${links}</ul>` : "") +
     `</main></noscript>`;
   html = html.replace('<div id="root"></div>', () => `<div id="root">${fallback}</div>`);
@@ -322,5 +333,6 @@ fs.writeFileSync(
 
 console.log(
   `[seo] ${written} rota prerender edildi, sitemap.xml (${routes.length} URL) ve 404.html üretildi` +
-    (dataOk ? ` (ürün: ${data.products.length}, blog: ${data.blog.length}, kategori: ${data.categories.length}, kullanım alanı: ${data.usage.length})` : " (YALNIZCA statik rotalar)")
+    (dataOk ? ` (ürün: ${data.products.length}, blog: ${data.blog.length}, kategori: ${data.categories.length}, kullanım alanı: ${data.usage.length})` : " (yerel katalog ve erişilebilen canlı içerik)")
 );
+

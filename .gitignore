@@ -31,3 +31,7 @@ Thumbs.db
 
 # vercel
 .vercel
+
+
+# Extracted by the catalogue asset build step
+/public/images/snapper/
